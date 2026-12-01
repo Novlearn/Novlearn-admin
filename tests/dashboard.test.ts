@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { contentOverview, formatCount } from '@/lib/dashboard';
 import { ContentOverview } from '@/components/content-overview';
+import activityFixture from './fixtures/activity-statistics.json';
 
 vi.mock('server-only', () => ({}));
 const fake = vi.hoisted(() => ({
@@ -11,6 +12,10 @@ const fake = vi.hoisted(() => ({
   rpc: vi.fn(),
   user: vi.fn(),
   role: vi.fn(),
+  productionActivity: vi.fn(),
+}));
+vi.mock('@/lib/production-api', () => ({
+  loadProductionActivity: fake.productionActivity,
 }));
 vi.mock('@/lib/auth/supabase', () => ({
   createPageClient: fake.create,
@@ -57,6 +62,7 @@ beforeEach(() => {
   fake.user.mockResolvedValue({ id: 'fresh-admin', isAnonymous: false });
   fake.role.mockResolvedValue('admin');
   fake.rpc.mockResolvedValue({ data: fixture(), error: null });
+  fake.productionActivity.mockResolvedValue(activityFixture);
 });
 describe('Dashboard : intégrité et minimisation des agrégats', () => {
   it('preserves exact bigint counts and ids beyond JS precision', () => {
@@ -141,6 +147,7 @@ describe('Dashboard : refus serveur et données indisponibles', () => {
       fake.user.mockResolvedValue(user);
       await expect(AdminHome()).rejects.toThrow('redirect:');
       expect(fake.rpc).not.toHaveBeenCalled();
+      expect(fake.productionActivity).not.toHaveBeenCalled();
     },
   );
   it.each(['user', 'editor', null])(
@@ -149,6 +156,7 @@ describe('Dashboard : refus serveur et données indisponibles', () => {
       fake.role.mockResolvedValue(role);
       await expect(AdminHome()).rejects.toThrow('redirect:/access-denied');
       expect(fake.rpc).not.toHaveBeenCalled();
+      expect(fake.productionActivity).not.toHaveBeenCalled();
     },
   );
   it('checks revocation freshly between requests', async () => {
@@ -157,6 +165,7 @@ describe('Dashboard : refus serveur et données indisponibles', () => {
     await expect(AdminHome()).rejects.toThrow('redirect:/access-denied');
     expect(fake.user).toHaveBeenCalledTimes(2);
     expect(fake.rpc).toHaveBeenCalledTimes(1);
+    expect(fake.productionActivity).toHaveBeenCalledTimes(1);
   });
   it('refuses unavailable verified identity without querying counts', async () => {
     fake.user.mockRejectedValue(Error('private auth error'));
@@ -168,6 +177,33 @@ describe('Dashboard : refus serveur et données indisponibles', () => {
   it('uses one argument-free read RPC and no privileged client', async () => {
     await AdminHome();
     expect(fake.rpc).toHaveBeenCalledExactlyOnceWith('admin_content_overview');
+  });
+  it('displays the default 30-day Production activity and links to details', async () => {
+    const html = renderToStaticMarkup(await AdminHome());
+    expect(fake.productionActivity).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ days: 30 }),
+    );
+    expect(html).toContain('Production · 30 derniers jours');
+    expect(html).toContain('/admin/statistics');
+    expect(html).toContain('Comptes actifs');
+    expect(html).toContain('Nouvelles inscriptions');
+    expect(html).toContain('Tentatives d’exercice');
+    expect(html).toContain('>9</dd>');
+    expect(html).toContain('>66,7 %</dd>');
+  });
+  it('keeps the Staging catalogue visible when Production access fails', async () => {
+    fake.productionActivity.mockRejectedValue(Error('private error'));
+    const html = renderToStaticMarkup(await AdminHome());
+    expect(html).toContain('Statistiques de Production indisponibles');
+    expect(html).toContain('/admin/exercises?status=in_review');
+    expect(html).not.toContain('private error');
+    expect(html).not.toContain('Comptes actifs');
+  });
+  it('keeps Production activity visible when Staging counts fail', async () => {
+    fake.rpc.mockRejectedValue(Error('private error'));
+    const html = renderToStaticMarkup(await AdminHome());
+    expect(html).toContain('Indicateurs Staging indisponibles');
+    expect(html).toContain('Comptes actifs');
   });
   it.each([
     { data: null, error: { message: 'private sql error' } },
@@ -183,20 +219,26 @@ describe('Dashboard : refus serveur et données indisponibles', () => {
   });
 });
 describe('Dashboard : rendu serveur', () => {
-  it('links catalogue filters and labels active versions as Staging', () => {
+  it('links Staging catalogue filters without showing the active version block', () => {
     const html = renderToStaticMarkup(
-      createElement(ContentOverview, { data: contentOverview(fixture()) }),
+      createElement(ContentOverview, {
+        data: contentOverview(fixture()),
+        activity: null,
+      }),
     );
     expect(html).toContain('/admin/exercises?status=in_review');
-    expect(html).toContain('Versions actives dans Staging');
-    expect(html).toContain('nouvelle révision brouillon');
+    expect(html).toContain('>Staging</p>');
+    expect(html).not.toContain('Versions actives dans Staging');
   });
   it('renders Approuvé once and combines approved and ready revisions', () => {
     const data = fixture();
     data.catalogue.total = '9';
     data.catalogue.ready = '2';
     const html = renderToStaticMarkup(
-      createElement(ContentOverview, { data: contentOverview(data) }),
+      createElement(ContentOverview, {
+        data: contentOverview(data),
+        activity: null,
+      }),
     );
     expect(html.match(/>Approuvé</g)).toHaveLength(1);
     expect(html).toContain('>3</dd>');
@@ -208,15 +250,17 @@ describe('Dashboard : rendu serveur', () => {
     empty.activeVersions = '0';
     empty.recentActiveVersions = [];
     const html = renderToStaticMarkup(
-      createElement(ContentOverview, { data: contentOverview(empty) }),
+      createElement(ContentOverview, {
+        data: contentOverview(empty),
+        activity: null,
+      }),
     );
-    expect(html).toContain('Versions actives dans Staging');
-    expect(html).toContain('>0</p>');
+    expect(html).toContain('>0</dd>');
     expect(html).not.toContain('Indicateurs Staging indisponibles');
   });
   it('does not manufacture zeros when aggregation fails', () => {
     const html = renderToStaticMarkup(
-      createElement(ContentOverview, { data: null }),
+      createElement(ContentOverview, { data: null, activity: null }),
     );
     expect(html).toContain('Indicateurs Staging indisponibles');
     expect(html).not.toContain('tabular-nums');
