@@ -34,6 +34,15 @@ Une révocation du rôle est donc prise en compte sans nouvelle connexion.
 
 ## Périmètre des lectures
 
+La Vue d’ensemble réutilise la lecture d’activité Production pour afficher
+les comptes actifs (au moins une tentative d’exercice ou de duel), les nouvelles
+inscriptions, les tentatives d’exercice et le taux de réussite des exercices
+sur les 30 derniers jours calendaires UTC, jour en cours inclus. Le taux
+rapporte les réussites aux tentatives déclarées correctes ou incorrectes ;
+il n’est pas calculable en leur absence. La vue conserve les compteurs
+éditoriaux Staging séparément et n’affiche plus le compteur des versions actives.
+L’indisponibilité d’une source ne masque pas les données de l’autre.
+
 Décision du responsable du 8 novembre : statistiques générales et pédagogiques,
 ainsi que la liste des utilisateurs, portent uniquement sur les comptes Auth
 encore présents dont `is_anonymous IS FALSE`. Le filtre est appliqué avant les
