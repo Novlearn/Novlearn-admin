@@ -3,7 +3,7 @@ import { requireAdminPage } from '@/lib/auth/require-admin';
 import { requireCatalogueClient } from '@/lib/catalogue-server';
 import { catalogueSyncPage } from '@/lib/catalogue-sync';
 import { readCatalogueSyncConfiguration } from '@/lib/catalogue-sync-config';
-import { catalogueSyncTargetAvailable } from '@/lib/catalogue-sync-service';
+import { getCataloguePublicationReadinessIssue } from '@/lib/catalogue-sync-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,10 +24,8 @@ export default async function CatalogueSyncPage({
         }
       />
     );
-  if (!(await catalogueSyncTargetAvailable(config)))
-    return (
-      <Unavailable reason="La connexion à la cible ou le contrat SQL atomic-catalogue-target-v1 est indisponible." />
-    );
+  const readinessIssue = await getCataloguePublicationReadinessIssue(config);
+  if (readinessIssue) return <Unavailable reason={readinessIssue} />;
   const client = await requireCatalogueClient();
   const { data, error } = await client.rpc('admin_list_catalogue_sync_ready', {
     p_after: '',
@@ -52,13 +50,12 @@ export default async function CatalogueSyncPage({
           Staging → Production
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-          Synchroniser le catalogue
+          Publier le catalogue
         </h1>
         <p className="mt-3 max-w-3xl leading-7 text-slate-600">
-          Préparez un lot de 1 à 100 changements prêts. Chaque opération est
-          inspectée sur la cible, puis le lot est envoyé dans une transaction
-          unique. Aucun résultat n’est annoncé avant vérification du reçu
-          durable.
+          Sélectionnez les exercices et modifications approuvés à mettre en
+          production, ainsi que les archivages à appliquer. Les brouillons ne
+          sont pas publiables.
         </p>
       </header>
       <CatalogueSyncPanel
@@ -74,7 +71,7 @@ function Unavailable({ reason }: { reason: string }) {
   return (
     <section className="card max-w-3xl space-y-3">
       <p className="text-sm font-semibold text-amber-800">
-        Synchronisation indisponible
+        Publication indisponible
       </p>
       <p className="leading-7 text-slate-700">{reason}</p>
     </section>

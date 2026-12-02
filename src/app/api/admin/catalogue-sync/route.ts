@@ -70,15 +70,9 @@ export async function GET(request: NextRequest) {
   const after = request.nextUrl.searchParams.get('after') ?? '';
   const service = new CatalogueSyncService(gateway, client, config);
   try {
-    if (!(await service.targetReady()))
-      return finish(
-        {
-          code: 'disabled',
-          error:
-            'La capacité SQL de synchronisation n’est pas installée sur la cible.',
-        },
-        503,
-      );
+    const readinessIssue = await service.readinessIssue();
+    if (readinessIssue)
+      return finish({ code: 'disabled', error: readinessIssue }, 503);
     return finish({ result: await service.list(after, 100) });
   } catch (failure) {
     const code =
@@ -143,15 +137,9 @@ export async function POST(request: NextRequest) {
     );
   const service = new CatalogueSyncService(gateway, client, config);
   try {
-    if (!(await service.targetReady()))
-      return finish(
-        {
-          code: 'disabled',
-          error:
-            'La capacité SQL de synchronisation n’est pas installée sur la cible.',
-        },
-        503,
-      );
+    const readinessIssue = await service.readinessIssue();
+    if (readinessIssue)
+      return finish({ code: 'disabled', error: readinessIssue }, 503);
     if (input.action === 'prepare') {
       const result = await service.prepare(input.batchId, input.items);
       return finish({
