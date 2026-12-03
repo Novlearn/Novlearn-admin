@@ -79,7 +79,7 @@ modification des variables d’un déploiement demande un nouveau déploiement.
 
 ## Synchronisation du catalogue en Production Vercel
 
-La page **Suivi → Synchronisation** est réservée aux comptes Admin de Supabase
+La page **Publication** est réservée aux comptes Admin de Supabase
 Staging. Les routes vérifient à nouveau la session et le rôle, ainsi que
 l’origine pour les mutations. Le transport PostgreSQL est réservé à
 `VERCEL_ENV=production`. Vercel doit exposer ses variables système au runtime.

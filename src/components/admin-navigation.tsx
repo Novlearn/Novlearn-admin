@@ -20,7 +20,7 @@ export function AdminNavigation({
       links: [
         ['/admin', 'Vue d’ensemble'],
         ...(catalogueSyncEnabled
-          ? [['/admin/catalogue-sync', 'Synchronisation']]
+          ? [['/admin/catalogue-sync', 'Publication']]
           : []),
         ['/admin/exercises/generate', 'Générer des exercices'],
       ],

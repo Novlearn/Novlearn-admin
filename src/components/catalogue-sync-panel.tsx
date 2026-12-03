@@ -264,7 +264,7 @@ export function CatalogueSyncPanel({
         )}
         {items.length === 0 ? (
           <p className="text-sm text-slate-600">
-            Aucun élément prêt à synchroniser.
+            Aucun changement prêt à publier.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -382,8 +382,8 @@ export function CatalogueSyncPanel({
                 onClick={() => void confirm()}
               >
                 {status === 'loading'
-                  ? 'Vérification et synchronisation…'
-                  : `Confirmer les ${preview.items.length} opérations`}
+                  ? 'Publication en cours…'
+                  : 'Publier en production'}
               </button>
               <button
                 className="rounded-lg border border-slate-300 px-4 py-3 font-semibold"

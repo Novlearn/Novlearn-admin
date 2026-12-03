@@ -103,8 +103,8 @@ export class CatalogueSyncService {
     await this.pools.close();
   }
 
-  async targetReady() {
-    return catalogueSyncTargetReady(this.pools);
+  readinessIssue() {
+    return cataloguePublicationReadinessIssue(this.pools);
   }
 
   async list(after = '', limit = 50) {
@@ -663,29 +663,52 @@ export class CatalogueSyncService {
   }
 }
 
-async function catalogueSyncTargetReady(
-  pools: ReturnType<typeof createPublicationPgPools>,
+export async function cataloguePublicationReadinessIssue(
+  pools: Pick<ReturnType<typeof createPublicationPgPools>, 'source' | 'target'>,
 ) {
-  let target: PublicationConnection | undefined;
-  try {
-    target = await pools.target();
-    const result = await target.query(
-      'SELECT novlearn_admin_private.catalogue_sync_target_contract() AS contract',
-    );
-    return result.rows[0]?.contract === 'atomic-catalogue-target-v1';
-  } catch {
-    return false;
-  } finally {
-    target?.release();
+  async function checkSource() {
+    try {
+      const source = await pools.source();
+      // The pool checks the journal role and source contract before returning.
+      source.release();
+      return null;
+    } catch {
+      return 'Le journal de publication Staging est inaccessible. Vérifiez la connexion et les droits du compte SQL source.';
+    }
   }
+
+  async function checkTarget() {
+    let target: PublicationConnection;
+    try {
+      target = await pools.target();
+    } catch {
+      return 'La connexion SQL Production est indisponible. Vérifiez le compte technique cible et sa configuration serveur.';
+    }
+
+    try {
+      const result = await target.query(
+        'SELECT novlearn_admin_private.catalogue_sync_target_contract() AS contract',
+      );
+      if (result.rows[0]?.contract === 'atomic-catalogue-target-v1')
+        return null;
+    } catch {
+      // Do not expose raw PostgreSQL errors or connection details.
+    } finally {
+      target.release();
+    }
+    return 'Le compte SQL cible ne peut pas vérifier le contrat de publication atomic-catalogue-target-v1.';
+  }
+
+  const issues = await Promise.all([checkSource(), checkTarget()]);
+  return issues.filter(Boolean).join(' ');
 }
 
-export async function catalogueSyncTargetAvailable(
+export async function getCataloguePublicationReadinessIssue(
   config: CatalogueSyncConfiguration,
 ) {
   const pools = createPublicationPgPools(config);
   try {
-    return await catalogueSyncTargetReady(pools);
+    return await cataloguePublicationReadinessIssue(pools);
   } finally {
     await pools.close().catch(() => undefined);
   }
