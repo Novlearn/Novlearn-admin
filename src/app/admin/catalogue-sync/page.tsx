@@ -52,11 +52,6 @@ export default async function CatalogueSyncPage({
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">
           Publier le catalogue
         </h1>
-        <p className="mt-3 max-w-3xl leading-7 text-slate-600">
-          Sélectionnez les exercices et modifications approuvés à mettre en
-          production, ainsi que les archivages à appliquer. Les brouillons ne
-          sont pas publiables.
-        </p>
       </header>
       <CatalogueSyncPanel
         initialItems={page.items}
