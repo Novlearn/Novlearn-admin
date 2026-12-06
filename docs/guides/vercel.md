@@ -109,9 +109,12 @@ seul ne fournit ni les fonctions, ni le journal, ni les permissions. Voir le
 [contrat NovLearn](https://github.com/Novlearn/Novlearn/blob/develop/docs/content-catalog-sync.md).
 
 Après installation des fonctions et renseignement des secrets, redéployer
-`main` en Production et ouvrir la page avec le compte Admin. L’apparition de
-la liste vérifie la session, le marqueur cible et la lecture source. Préparer
-ensuite un lot voulu, vérifier l’aperçu, et le confirmer pour obtenir son reçu.
+`main` en Production et ouvrir la page avec le compte Admin. Le bouton
+**Publier tous les changements prêts** lance la publication sans aperçu.
+La préparation et la vérification des reçus restent automatiques, par lots
+atomiques de 100 opérations au maximum. Si un lot échoue, les lots déjà
+confirmés restent publiés, et les suivants ne sont pas envoyés. En cas de
+résultat incertain, vérifier le lot depuis la même page avant de relancer.
 
 ## Réception sur le domaine réel
 

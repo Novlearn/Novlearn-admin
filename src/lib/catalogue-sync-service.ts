@@ -499,14 +499,25 @@ export class CatalogueSyncService {
       return { state: 'committed' as const, receipt: observed.receipt };
     }
     if (observed.state === 'not_applied') {
-      await this.recordRecovering(
-        actorId,
-        batchId,
-        batchDigest,
-        'failed',
-        null,
-        'not_applied',
-      );
+      try {
+        await this.recordRecovering(
+          actorId,
+          batchId,
+          batchDigest,
+          'failed',
+          null,
+          'not_applied',
+        );
+      } catch (failure) {
+        // A request interrupted before the claim can leave the journal prepared;
+        // a rejected transfer can already be failed. Neither can transition
+        // from executing/uncertain, but the leased target has proved absence.
+        if (
+          !(failure instanceof CatalogueSyncError) ||
+          failure.code !== 'conflict'
+        )
+          throw failure;
+      }
       return { state: 'failed' as const, receipt: null };
     }
     await this.recordRecovering(
