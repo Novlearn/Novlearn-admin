@@ -24,11 +24,25 @@ jobs:
       - run: npm ci
       - name: Verify the embedded Engine distribution
         run: npm run test:engine:distribution
-      - name: Run unit, type, lint, formatting, build, and auth smoke checks
-        run: npm run check
+      - name: Verify Engine package provenance
+        run: npm run verify:engine
+      - name: Run unit tests
+        run: npm test
+      - name: Type-check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+      - name: Build with synthetic public configuration
+        run: npm run build
         env:
           APP_BASE_URL: http://localhost:3000
           NEXT_PUBLIC_SUPABASE_URL: https://tksvbkvfusrnxulpahky.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_build_fixture_only
           PRODUCTION_SUPABASE_URL: https://abwipnppcrghdhwriyjp.supabase.co
           PRODUCTION_SUPABASE_PUBLISHABLE_KEY: sb_publishable_build_fixture_only
+      - name: Run authentication smoke checks
+        run: npm run test:smoke
+        env:
+          APP_BASE_URL: http://localhost:3000
