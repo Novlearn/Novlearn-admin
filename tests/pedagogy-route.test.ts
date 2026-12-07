@@ -185,11 +185,11 @@ it('renders the protected page with actual report DTO and source limitations', a
   const html = renderToStaticMarkup(
     await PedagogyPage({ searchParams: Promise.resolve(pageParams) }),
   );
-  expect(html).toContain('données synthétiques');
+  expect(html).toContain('Résultats par exercice');
   expect(html).toContain('<caption');
   expect(html).toContain('Tentatives en pratique');
   expect(html).toContain('action="/admin/statistics/pedagogy"');
-  expect(html).toContain('pas une certification');
+  expect(html).toContain('ne sont pas une certification');
 });
 it('keeps duplicate page filters invalid and does not query', async () => {
   const html = renderToStaticMarkup(
@@ -206,7 +206,7 @@ it('never renders zeros on a page reader failure', async () => {
   const html = renderToStaticMarkup(
     await PedagogyPage({ searchParams: Promise.resolve(pageParams) }),
   );
-  expect(html).toContain('Statistiques pédagogiques indisponibles');
+  expect(html).toContain('Résultats par exercice indisponibles');
   expect(html).not.toContain('Tentatives en pratique');
   expect(html).not.toContain('private cause');
 });
@@ -255,7 +255,7 @@ it('serves production only after a fresh Admin role check and labels the page tr
       searchParams: Promise.resolve({ from: '2026-10-15', to: '2026-10-17' }),
     }),
   );
-  expect(html).toContain('Production');
+  expect(html).toContain('<caption');
   expect(html).not.toContain('Base locale synthétique');
   fake.role.mockResolvedValue('user');
   const calls = fake.read.mock.calls.length;

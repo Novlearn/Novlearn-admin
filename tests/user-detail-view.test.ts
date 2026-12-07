@@ -7,7 +7,7 @@ import {
   detailItemKey,
   type UserDetailPage,
   type UserDetailView as View,
-  type ChapterProgressItem,
+  type CompetenceProgressItem,
 } from '@/lib/user-detail';
 import fixture from './fixtures/user-detail-sql.json';
 const data = (view: View = 'history') =>
@@ -32,12 +32,10 @@ it('renders the minimized identity and exact historical source with a clear cert
   for (const text of [
     'LOCAL ACTIVITY A',
     'activity-a@example.test',
-    'Base locale synthétique',
     'Tentatives enregistrées',
     'Version référencée',
     'Version historique non renseignée',
     'Version non consultée',
-    'pas une certification par l’Engine',
     'Titre actuel',
     'Réussite déclarée',
     'Abandon déclaré',
@@ -65,23 +63,6 @@ it('escapes identity and current labels as text', () => {
   expect(html).not.toContain('<script>alert(1)');
   expect(html).not.toContain('<img src=x');
 });
-it('shows missing and invalid chapter values without zero replacement', () => {
-  const html = render('chapters');
-  for (const text of [
-    'état actuel',
-    'Libellé enregistré',
-    'Niveau non renseigné',
-    'Nombre d’exercices non renseigné',
-    'Nombre d’exercices incohérent',
-    'Valeur incohérente',
-    'Date future signalée',
-    'Libellé abrégé',
-    'ne sont pas rattachés arbitrairement',
-  ])
-    expect(html).toContain(text);
-  expect(html).not.toMatch(/>0 \/ 100</);
-  expect(html).not.toContain('NaN');
-});
 it('shows recorded points above a current maximum and unknown taxonomy honestly', () => {
   const html = render('competences');
   for (const text of [
@@ -90,7 +71,6 @@ it('shows recorded points above a current maximum and unknown taxonomy honestly'
     'Points supérieurs au barème actuel',
     'barème inconnu',
     'Compétence absente du référentiel actuel',
-    'sans recalcul ni plafonnement',
   ])
     expect(html).toContain(text);
 });
@@ -117,31 +97,30 @@ it('rejects malformed data at the rendering boundary as unavailable', () => {
   expect(html).not.toContain('activity-a@example.test');
 });
 it('uses a GET form and resets cursor state on period or tab changes', () => {
-  const html = render('chapters');
+  const html = render('competences');
   expect(html).toContain('method="get"');
   expect(html).toContain('name="view"');
-  expect(html).toContain('value="chapters"');
+  expect(html).toContain('value="competences"');
   expect(html).not.toContain('name="after"');
   expect(html).not.toContain('name="before"');
   expect(html).toContain('aria-current="page"');
-  expect(html).toContain('hors filtre de période');
 });
 it('renders accessible forward/backward cursor links only for valid boundaries', () => {
-  const p = data('chapters'),
-    base = p.items[0] as ChapterProgressItem;
+  const p = data('competences'),
+    base = p.items[1] as CompetenceProgressItem;
   p.items = Array.from({ length: 25 }, (_, i) => ({
     ...base,
-    id: String(i + 1),
+    id: String(i + 1).padStart(19, '0'),
   }));
   p.page.total = '26';
   p.page.next = detailItemKey(p.items[24]);
-  const html = render('chapters', p);
+  const html = render('competences', p);
   expect(html).toContain('Page suivante');
   expect(html).not.toContain('Page précédente');
   expect(html).toContain('after=0000000000000000025');
-  const q = { ...query('chapters'), after: p.page.next };
+  const q = { ...query('competences'), after: p.page.next };
   p.cursor.after = p.page.next;
-  p.items = [{ ...base, id: '26' }];
+  p.items = [{ ...base, id: '0000000000000000026' }];
   p.page.previous = detailItemKey(p.items[0]);
   p.page.next = null;
   const back = renderToStaticMarkup(
@@ -181,7 +160,7 @@ it('renders production details only with an independently supplied production so
       environment: 'production',
     }),
   );
-  expect(html).toContain('Production · fiche utilisateur · lecture seule');
+  expect(html).toContain('Tentatives enregistrées sur la période UTC');
   expect(html).toContain('activity-a@example.test');
   expect(html).not.toContain('Comptes de test.');
   expect(

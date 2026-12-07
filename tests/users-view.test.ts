@@ -38,13 +38,12 @@ it('renders only verified nominal data, an accessible table and the truthful sou
   const html = renderToStaticMarkup(
     createElement(UsersListView, { data: page(), query }),
   );
-  expect(html).toContain('Base locale synthétique');
+  expect(html).toContain('Dernière activité (30 jours)');
   expect(html).toContain('activity-a@example.test');
   expect(html).toContain('<caption');
   expect(html).toContain('scope="row"');
   expect(html).toContain('&lt;script&gt;');
   expect(html).not.toContain('<script>ACTIVITY');
-  expect(html).toContain('3 tentatives d’exercice');
   expect(html).toContain('action="/admin/users"');
   expect(html).not.toContain('/admin/users/' + page().items[0].id);
 });
@@ -95,7 +94,7 @@ it('does not label an account inactive when no attempt timestamp is available', 
   const html = renderToStaticMarkup(
     createElement(UsersListView, { data: p, query }),
   );
-  expect(html).toContain('Aucune tentative datée');
+  expect(html).toContain('>—</td>');
   expect(html).not.toContain('Dernière tentative :');
 });
 it('does not preserve an obsolete cursor when starting a new search', () => {

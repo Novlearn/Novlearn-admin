@@ -38,7 +38,7 @@ const page = <V extends UserDetailView = 'history'>(
     ...structuredClone(fixture[view]),
     environment: 'local-copy',
   }) as unknown as PageFor<V>;
-it.each(['history', 'chapters', 'competences'] as const)(
+it.each(['history', 'competences'] as const)(
   'accepts the actual native SQL %s output',
   (view) => {
     const decoded = decodeUserDetail(page(view), query(view));
@@ -62,6 +62,7 @@ it('recognizes only the explicit matching absence envelope as not found', () => 
 });
 it.each([
   '&view=unknown',
+  '&view=chapters',
   '&view=history&view=chapters',
   '&from=2026-10-14',
   '&environment=production',
@@ -194,13 +195,13 @@ it('rejects times outside the selected period and inconsistent last activity', (
   expect(decodeUserDetail(other, query())).toBeNull();
 });
 it('detects future timestamps even within the same millisecond', () => {
-  const p = page('chapters');
+  const p = page('competences');
   p.asOf = '2026-10-18T12:00:00.123455Z';
-  p.items[0].recordedAt = '2026-10-18T12:00:00.123456Z';
-  p.items[0].issues = [];
-  expect(decodeUserDetail(p, query('chapters'))).toBeNull();
-  p.items[0].issues = ['future-date'];
-  expect(decodeUserDetail(p, query('chapters'))).not.toBeNull();
+  p.items[1].recordedAt = '2026-10-18T12:00:00.123456Z';
+  p.items[1].issues = [];
+  expect(decodeUserDetail(p, query('competences'))).toBeNull();
+  p.items[1].issues = ['future-date'];
+  expect(decodeUserDetail(p, query('competences'))).not.toBeNull();
 });
 it('does not guess versions for duel attempts or accept an abandoned duel verdict', () => {
   const p = page();
@@ -237,14 +238,6 @@ it('rejects missing navigation when the result is larger than a first page', () 
   expect(decodeUserDetail(p, query(), 2)).toBeNull();
   p.page.next = detailItemKey(p.items[1] as UserDetailPage['items'][number]);
   expect(decodeUserDetail(p, query(), 2)).not.toBeNull();
-});
-it('never turns missing or invalid recorded progression into a valid zero', () => {
-  const p = page('chapters');
-  p.items[1].completed = '0';
-  expect(decodeUserDetail(p, query('chapters'))).toBeNull();
-  const invalid = page('chapters');
-  invalid.items[2].issues = ['future-date'];
-  expect(decodeUserDetail(invalid, query('chapters'))).toBeNull();
 });
 it('requires the unknown-competence and above-current-maximum warnings', () => {
   const p = page('competences');

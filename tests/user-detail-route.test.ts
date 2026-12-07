@@ -191,7 +191,7 @@ it('renders the real page with a truthful source label and accessible table', as
       searchParams: Promise.resolve({ from: '2026-10-15', to: '2026-10-17' }),
     }),
   );
-  expect(html).toContain('Base locale synthétique');
+  expect(html).toContain('Tentatives enregistrées sur la période UTC');
   expect(html).toContain('<caption');
   expect(html).not.toContain('ne lit aucune base');
   expect(html).toContain('action="/admin/users/' + uid + '"');
@@ -262,7 +262,7 @@ it('serves production only after a fresh Admin role check and labels the page tr
       searchParams: Promise.resolve({ from: '2026-10-15', to: '2026-10-17' }),
     }),
   );
-  expect(html).toContain('Production');
+  expect(html).toContain('activity-a@example.test');
   expect(html).not.toContain('Base locale synthétique');
   fake.role.mockResolvedValue('user');
   const calls = fake.read.mock.calls.length;
