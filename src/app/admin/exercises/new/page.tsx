@@ -17,9 +17,7 @@ export default async function NewExercisePage() {
       <h1 className="mb-8 mt-2 text-3xl font-semibold tracking-tight">
         Créer un exercice
       </h1>
-      <DraftMetadataForm
-        engineEnabled={isEngineEnabled(process.env)}
-      />
+      <DraftMetadataForm engineEnabled={isEngineEnabled(process.env)} />
     </div>
   );
 }

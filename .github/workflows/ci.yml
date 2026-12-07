@@ -26,8 +26,10 @@ jobs:
         run: npm run test:engine:distribution
       - name: Verify Engine package provenance
         run: npm run verify:engine
-      - name: Run unit tests
-        run: npm test
+      - name: Run Admin–Engine integration tests
+        run: npm test -- tests/admin-engine-pilots.test.ts
+      - name: Run remaining Admin tests
+        run: npm test -- --exclude tests/admin-engine-pilots.test.ts
       - name: Type-check
         run: npm run typecheck
       - name: Lint

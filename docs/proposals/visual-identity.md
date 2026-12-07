@@ -7,6 +7,7 @@
 NovLearn est une plateforme éducative dédiée à un apprentissage des mathématiques clair, interactif et motivant.
 
 L'identité visuelle doit être :
+
 - Moderne et accessible.
 - Sérieuse sans être austère.
 - Pédagogique sans être enfantine.
@@ -15,32 +16,35 @@ L'identité visuelle doit être :
 
 ## 2. Couleurs de marque
 
-| Couleur | HEX | Usage |
-|---|---|---|
+| Couleur       | HEX       | Usage                             |
+| ------------- | --------- | --------------------------------- |
 | Bleu NovLearn | `#2563EB` | Primaire, boutons, liens, actions |
-| Indigo | `#6366F1` | Accent secondaire, progression |
-| Violet | `#A855F7` | Accent ponctuel |
-| Vert | `#16A34A` | Succès |
-| Rouge | `#EF4444` | Erreur |
-| Ambre | `#F59E0B` | Avertissement |
+| Indigo        | `#6366F1` | Accent secondaire, progression    |
+| Violet        | `#A855F7` | Accent ponctuel                   |
+| Vert          | `#16A34A` | Succès                            |
+| Rouge         | `#EF4444` | Erreur                            |
+| Ambre         | `#F59E0B` | Avertissement                     |
 
 Le bleu est la couleur dominante de la marque. L'indigo et le violet restent secondaires.
 
 ## 3. Thèmes
 
 **Application élève — sombre**
+
 - Fond : `#080C16`
 - Cartes : `#1F2937`
 - Texte : `#F8FAFC`
 - Texte secondaire : `#94A3B8`
 
 **Application élève — clair**
+
 - Fond : `#F0F7FF`
 - Cartes : `#FFFFFF`
 - Texte : `#0F172A`
 - Texte secondaire : `#475569`
 
 **Admin / Creator — clair**
+
 - Fond : `#F8FAFC`
 - Surfaces : `#FFFFFF`
 - Texte principal : `#0F172A`

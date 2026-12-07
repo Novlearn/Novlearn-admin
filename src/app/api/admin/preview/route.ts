@@ -124,9 +124,7 @@ export async function POST(request: NextRequest) {
   try {
     const signal = AbortSignal.any([
       request.signal,
-      AbortSignal.timeout(
-        input.action === 'test' ? 120000 : 20000,
-      ),
+      AbortSignal.timeout(input.action === 'test' ? 120000 : 20000),
     ]);
     release = acquirePreviewJob(access.userId);
     const repository =

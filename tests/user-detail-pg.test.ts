@@ -133,7 +133,7 @@ beforeEach(() => {
     if (sql === 'SET LOCAL ROLE novlearn_user_detail_reader') assumed = true;
     if (sql.includes('AS audit FROM me'))
       return { rows: [{ audit: fake.audit(assumed) }] };
-    if (sql.includes('AS detail\nFROM envelope')) {
+    if (/AS detail\r?\nFROM envelope/.test(sql)) {
       const row: Record<string, unknown> = structuredClone(fixture);
       delete row.environment;
       return { rows: [{ detail: row }] };
@@ -195,7 +195,7 @@ it('audits both identities and returns aggregates with a trusted source label', 
   expect(result.items).toEqual(fixture.items);
   expect(fake.audit.mock.calls.map((c) => c[0])).toEqual([false, true]);
   expect(fake.query).toHaveBeenCalledWith(
-    expect.stringContaining('AS detail\nFROM envelope'),
+    expect.stringMatching(/AS detail\r?\nFROM envelope/),
     [
       period.userId,
       period.period.from,
@@ -275,7 +275,7 @@ it.each([
   );
   expect(
     fake.query.mock.calls.some((c) =>
-      String(c[0]).includes('AS detail\nFROM envelope'),
+      /AS detail\r?\nFROM envelope/.test(String(c[0])),
     ),
   ).toBe(false);
   await reader.close();
@@ -283,7 +283,7 @@ it.each([
 it('refuses a modified aggregate without returning partial values or raw SQL errors', async () => {
   const original = fake.query.getMockImplementation()!;
   fake.query.mockImplementation(async (sql: string, ...rest: unknown[]) =>
-    sql.includes('AS detail\nFROM envelope')
+    /AS detail\r?\nFROM envelope/.test(sql)
       ? { rows: [{ detail: { ...fixture, environment: 'production' } }] }
       : original(sql, ...rest),
   );
@@ -315,7 +315,7 @@ it('refuses an unverified physical transport even if the query mock would pass',
 it('commits a verified absence response and distinguishes it from a broken lease', async () => {
   const original = fake.query.getMockImplementation()!;
   fake.query.mockImplementation(async (sql: string, ...rest: unknown[]) =>
-    sql.includes('AS detail\nFROM envelope')
+    /AS detail\r?\nFROM envelope/.test(sql)
       ? { rows: [{ detail: structuredClone(sqlFixture.missing) }] }
       : original(sql, ...rest),
   );
@@ -330,7 +330,7 @@ it('commits a verified absence response and distinguishes it from a broken lease
 it('does not accept an absence envelope for another requested identity', async () => {
   const original = fake.query.getMockImplementation()!;
   fake.query.mockImplementation(async (sql: string, ...rest: unknown[]) =>
-    sql.includes('AS detail\nFROM envelope')
+    /AS detail\r?\nFROM envelope/.test(sql)
       ? { rows: [{ detail: structuredClone(sqlFixture.missing) }] }
       : original(sql, ...rest),
   );

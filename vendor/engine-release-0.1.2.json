@@ -36,12 +36,8 @@
       "validateDefinition",
       "validateSubmission"
     ],
-    "./node-host": [
-      "createNodeHost"
-    ],
-    "./legacy": [
-      "adaptLegacyExercise"
-    ]
+    "./node-host": ["createNodeHost"],
+    "./legacy": ["adaptLegacyExercise"]
   },
   "operations": [
     "validateDefinition",
