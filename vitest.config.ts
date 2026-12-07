@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    setupFiles: ['./tests/setup.ts'],
     clearMocks: true,
     // Official SDK files are CPU/memory-intensive. Two concurrent workers keep
     // them within the development host's budget; every deadline and assertion
