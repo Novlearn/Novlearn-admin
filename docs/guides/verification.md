@@ -2,18 +2,18 @@
 
 ## Commandes
 
-| Commande | Contrôle |
-| --- | --- |
-| `npm.cmd run verify:engine` | Archive Engine installée, manifeste, exports et dépendances verrouillées |
-| `npm.cmd run test:engine:distribution` | Intégrité et installation autonome du package Engine |
-| `npm.cmd test` | Suites Vitest |
-| `npm.cmd run test:math-input:browser` | Parcours navigateur de saisie MathLive |
-| `npm.cmd run typecheck` | Types TypeScript |
-| `npm.cmd run lint` | Règles ESLint |
-| `npm.cmd run format:check` | Format Prettier |
-| `npm.cmd run build` | Build Next.js et préparation standalone |
-| `npm.cmd run test:smoke` | Smoke HTTP du build, Auth désactivée |
-| `npm.cmd run check` | Enchaîne les contrôles définis dans `package.json` |
+| Commande                               | Contrôle                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| `npm.cmd run verify:engine`            | Archive Engine installée, manifeste, exports et dépendances verrouillées |
+| `npm.cmd run test:engine:distribution` | Intégrité et installation autonome du package Engine                     |
+| `npm.cmd test`                         | Suites Vitest                                                            |
+| `npm.cmd run test:math-input:browser`  | Parcours navigateur de saisie MathLive                                   |
+| `npm.cmd run typecheck`                | Types TypeScript                                                         |
+| `npm.cmd run lint`                     | Règles ESLint                                                            |
+| `npm.cmd run format:check`             | Format Prettier                                                          |
+| `npm.cmd run build`                    | Build Next.js et préparation standalone                                  |
+| `npm.cmd run test:smoke`               | Smoke HTTP du build, Auth désactivée                                     |
+| `npm.cmd run check`                    | Enchaîne les contrôles définis dans `package.json`                       |
 
 Ne déclare pas un contrôle réussi si une étape échoue. Un contrôle ciblé ne
 remplace pas un contrôle complet.

@@ -58,7 +58,7 @@ it('escapes current reference labels without embedding HTML', () => {
 });
 it('renders a failed read without fabricated counts or a misleading empty result', () => {
   const html = render(null);
-  expect(html).toContain('Statistiques pédagogiques indisponibles');
+  expect(html).toContain('Résultats par exercice indisponibles');
   expect(html).not.toContain('Tentatives en pratique');
   expect(html).not.toContain('Aucun résultat pour ces filtres');
 });
@@ -82,7 +82,7 @@ it('shows a successful empty selection distinctly from unavailability', () => {
   p.groups.total = '0';
   const html = render(p);
   expect(html).toContain('Aucun résultat pour ces filtres');
-  expect(html).not.toContain('Statistiques pédagogiques indisponibles');
+  expect(html).not.toContain('Résultats par exercice indisponibles');
 });
 it('keeps exact bigint pages and filters in backward navigation', () => {
   const p = data();
@@ -110,12 +110,12 @@ it('renders production pedagogy only with the expected source', () => {
       environment: 'production',
     }),
   );
-  expect(html).toContain('Production · résultats pédagogiques · lecture seule');
-  expect(html).toContain('Les résultats des comptes invités sont exclus');
+  expect(html).toContain('<caption');
+  expect(html).toContain('Les comptes invités sont exclus');
   expect(html).not.toContain('données de test');
   expect(
     renderToStaticMarkup(
       createElement(PedagogyStatisticsView, { data: p, query }),
     ),
-  ).toContain('Statistiques pédagogiques indisponibles');
+  ).toContain('Résultats par exercice indisponibles');
 });

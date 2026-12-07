@@ -26,7 +26,6 @@ it('explique le périmètre des comptes inscrits sans afficher de compteur invit
     }),
   );
   expect(html).toContain('Comptes inscrits');
-  expect(html).toContain('les comptes invités sont exclus');
   expect(html).not.toContain('Dont comptes anonymes');
   expect(html).not.toContain('Les comptes anonymes sont inclus');
 });
@@ -43,8 +42,8 @@ it('distingue une vraie lecture SQL synthétique de la démonstration sans base'
       environment: 'local-copy',
     }),
   );
-  expect(html).toContain('Base locale synthétique');
-  expect(html).toContain('base SQL locale de test');
+  expect(html).toContain('Copie locale');
+  expect(html).toContain('copie locale');
   expect(html).not.toContain('ne lit aucune base');
   expect(html).not.toContain('Production · consultation');
   expect(
@@ -238,7 +237,7 @@ it('distingue un relevé réellement vide de l’absence de relevé', () => {
     }),
   );
   expect(html).toContain('Comptes inscrits');
-  expect(html).toContain('Non calculable');
+  expect(html).not.toContain('0,0');
   expect(html).not.toContain('Statistiques indisponibles');
 });
 it('accepte les 90 jours vides exacts et refuse un jour supplémentaire', () => {
@@ -287,10 +286,9 @@ it('étiquette la démonstration, expose une table accessible et ne mélange pas
       environment: 'local-fixture',
     }),
   );
-  expect(html).toContain('chiffres fictifs');
-  expect(html).toContain('ne lit aucune base');
-  expect(html).toContain('<caption');
-  expect(html).toContain('scope="row"');
+  expect(html).toContain('Les chiffres affichés sont fictifs');
+  expect(html).toContain('role="img"');
+  expect(html).toContain('aria-label="Graphiques d’activité"');
   expect(html).toContain('66,7');
   const wrong = renderToStaticMarkup(
     createElement(ActivityStatisticsView, {

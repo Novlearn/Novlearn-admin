@@ -37,7 +37,8 @@ function Workspace() {
       'coordinates.html',
       'Examiner les projections publiques réellement capturées du moteur : vecteurs 2D/3D, droite traversant la fenêtre, fractions et description des objets. Cette page ne lance aucun calcul.',
     ],
-    ['Creator et tests',
+    [
+      'Creator et tests',
       'creator.html',
       'Modifier un exercice exemple, saisir les expressions avec MathLive, générer une instance, répondre et lancer les tests par seed.',
     ],

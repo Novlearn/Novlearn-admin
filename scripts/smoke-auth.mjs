@@ -84,7 +84,7 @@ try {
     '/admin/chapters',
     '/admin/competences',
     '/admin/flashcards',
-    '/admin/publication',
+    '/admin/catalogue-sync',
     '/admin/statistics',
     '/admin/statistics/pedagogy',
     '/admin/users',
@@ -94,7 +94,7 @@ try {
       redirect: 'manual',
       headers: { cookie: 'role=admin' },
     });
-    assert.equal(admin.status, 307);
+    assert.equal(admin.status, 307, path);
     assert.equal(
       new URL(admin.headers.get('location'), origin).pathname,
       '/login',
@@ -112,8 +112,8 @@ try {
     ['/api/admin/exercises', 'POST'],
     ['/api/admin/engine', 'POST'],
     ['/api/admin/preview', 'POST'],
-    ['/api/admin/review', 'POST'],
-    ['/api/admin/publication', 'POST'],
+    ['/api/admin/catalogue-sync', 'GET'],
+    ['/api/admin/catalogue-sync', 'POST'],
     ['/api/admin/taxonomy?kind=chapter', 'GET'],
     ['/api/admin/taxonomy', 'POST'],
     ['/api/admin/flashcards', 'GET'],
@@ -131,7 +131,6 @@ try {
   }
   assert.equal((await fetch(`${origin}/auth/login`)).status, 405);
   assert.equal((await fetch(`${origin}/auth/logout`)).status, 405);
-  assert.equal((await fetch(`${origin}/api/admin/publication`)).status, 405);
   for (const name of [
     'active-version-reader-audit.sql',
     'active-version-query.sql',

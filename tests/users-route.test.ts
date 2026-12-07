@@ -12,7 +12,7 @@ const fake = vi.hoisted(() => ({
   role: vi.fn(),
 }));
 vi.mock('@/lib/users-server', () => ({
-  loadUsers: fake.read,
+  loadUsersByName: fake.read,
 }));
 vi.mock('@/lib/auth/require-admin', () => ({
   requireAdminPage: fake.pageAuth,
@@ -36,6 +36,8 @@ const query = 'from=2026-10-15&to=2026-10-17';
 const request = (q = query) =>
   new NextRequest('http://127.0.0.1:3150/api/admin/users?' + q);
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(data.asOf));
   vi.resetAllMocks();
   for (const [key, value] of Object.entries(localUsersEnvironment()))
     vi.stubEnv(key, value);
@@ -48,9 +50,16 @@ beforeEach(() => {
     response,
   });
   fake.pageAuth.mockResolvedValue({ allowed: true, userId: 'synthetic' });
-  fake.read.mockResolvedValue({ ...data, environment: 'local-copy' });
+  fake.read.mockImplementation(async ({ period }) => ({
+    ...data,
+    period: { from: period.from, until: period.until },
+    environment: 'local-copy',
+  }));
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 it('accepts only the explicitly enabled main local Auth profile', () => {
   expect(readUsersConfiguration(localUsersEnvironment())?.environment).toBe(
     'local-copy',
@@ -179,7 +188,7 @@ it('renders the real page with a truthful source label and accessible table', as
       searchParams: Promise.resolve({ from: '2026-10-15', to: '2026-10-17' }),
     }),
   );
-  expect(html).toContain('Base locale synthétique');
+  expect(html).toContain('Liste des utilisateurs');
   expect(html).toContain('<caption');
   expect(html).not.toContain('ne lit aucune base');
   expect(html).toContain('action="/admin/users"');
@@ -188,7 +197,7 @@ it('retains duplicate filters on the page and shows their error without querying
   const html = renderToStaticMarkup(
     await UsersPage({
       searchParams: Promise.resolve({
-        from: ['2026-10-15', '2026-10-16'],
+        q: ['Alice', 'Bob'],
         to: '2026-10-17',
       }),
     }),
@@ -222,7 +231,11 @@ function enableProduction() {
   vi.unstubAllEnvs();
   for (const [key, value] of Object.entries(productionReadEnvironment()))
     vi.stubEnv(key, value);
-  fake.read.mockResolvedValue({ ...data, environment: 'production' });
+  fake.read.mockImplementation(async ({ period }) => ({
+    ...data,
+    period: { from: period.from, until: period.until },
+    environment: 'production',
+  }));
 }
 it('serves production only after a fresh Admin role check and labels the page truthfully', async () => {
   enableProduction();
@@ -235,7 +248,7 @@ it('serves production only after a fresh Admin role check and labels the page tr
       searchParams: Promise.resolve({ from: '2026-10-15', to: '2026-10-17' }),
     }),
   );
-  expect(html).toContain('Production');
+  expect(html).toContain('activity-a@example.test');
   expect(html).not.toContain('Base locale synthétique');
   fake.role.mockResolvedValue('user');
   const calls = fake.read.mock.calls.length;

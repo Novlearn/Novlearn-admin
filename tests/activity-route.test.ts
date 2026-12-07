@@ -171,10 +171,10 @@ it('renders the real page with a truthful source label and accessible table', as
       searchParams: Promise.resolve({ from: '2026-10-15', to: '2026-10-17' }),
     }),
   );
-  expect(html).toContain('Base locale synthétique');
-  expect(html).toContain('<caption');
+  expect(html).toContain('Copie locale');
+  expect(html).toContain('role="img"');
   expect(html).not.toContain('ne lit aucune base');
-  expect(html).toContain('action="/admin/statistics"');
+  expect(html).toContain('/admin/statistics/daily?');
 });
 it('retains duplicate filters on the page and shows their error without querying', async () => {
   const html = renderToStaticMarkup(
@@ -228,7 +228,7 @@ it('serves production only after a fresh Admin role check and labels the page tr
     }),
   );
   expect(html).toContain('Production');
-  expect(html).not.toContain('Base locale synthétique');
+  expect(html).not.toContain('Copie locale');
   fake.role.mockResolvedValue('user');
   const calls = fake.read.mock.calls.length;
   expect((await GET(request())).status).toBe(403);
